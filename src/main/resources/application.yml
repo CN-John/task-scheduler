@@ -1,0 +1,60 @@
+server:
+  port: 9010
+
+spring:
+  application:
+    name: task-scheduler
+  datasource:
+    url: jdbc:mysql://${MYSQL_HOST:127.0.0.1}:${MYSQL_PORT:3306}/task_scheduler?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: ${MYSQL_USER:root}
+    password: ${MYSQL_PASSWORD:}
+    hikari:
+      pool-name: taskflow-pool
+      maximum-pool-size: 20
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: false
+  task:
+    scheduling:
+      pool:
+        size: 4
+
+taskflow:
+  scan:
+    interval-ms: 1000
+    batch-size: 100
+  timeout:
+    scan-interval-ms: 5000
+  failover:
+    scan-interval-ms: 10000
+  executor:
+    group: default
+    address: 127.0.0.1
+    port: ${server.port}
+    heartbeat-interval-ms: 5000
+    heartbeat-timeout-seconds: 30
+    max-threads: 8
+    failure-threshold: 5
+  mq:
+    type: local
+    topic:
+      dispatch: task-dispatch-topic
+      result: task-result-topic
+  idempotency:
+    store: local
+  sentinel:
+    enabled: true
+    submit-qps: 100
+  auth:
+    default-username: ${TASKFLOW_AUTH_DEFAULT_USERNAME:admin}
+    default-password: ${TASKFLOW_AUTH_DEFAULT_PASSWORD:CHANGE_ME}
+
+logging:
+  level:
+    com.john3: INFO
+    org.hibernate.SQL: WARN

@@ -1,0 +1,39 @@
+# 生产模式示例：使用环境变量覆盖账号密码，先执行 sql/init.sql
+server:
+  port: ${SERVER_PORT:9010}
+
+spring:
+  datasource:
+    url: jdbc:mysql://${MYSQL_HOST:127.0.0.1}:${MYSQL_PORT:3306}/task_scheduler?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: ${MYSQL_USER:root}
+    password: ${MYSQL_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+  data:
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+
+taskflow:
+  mq:
+    type: rocketmq
+    topic:
+      dispatch: task-dispatch-topic
+      result: task-result-topic
+    result-consumer-group: taskflow-scheduler-result
+  idempotency:
+    store: redis
+  sentinel:
+    enabled: true
+  auth:
+    default-username: ${TASKFLOW_AUTH_DEFAULT_USERNAME:admin}
+    default-password: ${TASKFLOW_AUTH_DEFAULT_PASSWORD:CHANGE_ME}
+
+rocketmq:
+  name-server: ${ROCKETMQ_NAMESRV:127.0.0.1:9876}
+  producer:
+    group: taskflow-producer
+  consumer:
+    group: taskflow-consumer
